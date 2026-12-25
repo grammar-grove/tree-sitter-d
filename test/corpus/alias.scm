@@ -273,11 +273,11 @@ alias void m(int tp)(char c);
 Alias reassignment
 ================================================================================
 
-template  t(alias F, Args...)
+template Wrapped(alias Box, Types...)
 {
-   alias A = AliasSeq!();
-    static foreach (Member; Members)
-        A = AliasSeq!(A, F!Arg);
+    alias Result = TypeList!();
+    static foreach (Type; Types)
+        Result = TypeList!(Result, Box!Type);
 }
 
 --------------------------------------------------------------------------------

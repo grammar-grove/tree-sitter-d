@@ -177,17 +177,19 @@ enum {
 ================================================================================
 Anonymous enum with UDAs
 ================================================================================
-@("uda0")
+
+@("compass")
 enum
 {
-    value0,
-    @("uda1") value1,
-    @("north") @("south") heading,
-    @uda4 value3,
-    @uda5 @uda6 value4,
-    @("uda7") @uda8 value5,
-    @uda9 @("uda10") value6
+    north,
+    @("warm") east,
+    @("cold") @("dry") south,
+    @deprecated west,
+    @tagged @indexed up,
+    @("low") @hidden down,
+    @checked @("last") centre
 }
+
 --------------------------------------------------------------------------------
 
 (source_file

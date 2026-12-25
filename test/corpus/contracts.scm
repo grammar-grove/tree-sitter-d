@@ -1,13 +1,15 @@
 ================================================================================
 Function contracts
 ================================================================================
-class C
+
+class Meter
 {
-    int foo() out{} in{} out(r){} in(true) out(; true) out(r; true)
+    int read() out{} in{} out(value){} in(true) out(; true) out(value; true)
     {
-        return 2;
+        return 7;
     }
 }
+
 --------------------------------------------------------------------------------
 
 (source_file

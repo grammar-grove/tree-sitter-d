@@ -2,12 +2,12 @@
 D 2.111: ref and auto ref local variables
 ================================================================================
 
-void main()
+void adjust()
 {
-    S s;
-    ref int r = s.a;
-    auto ref x = 0;
-    auto ref y = x;
+    Gauge gauge;
+    ref int level = gauge.level;
+    auto ref first = 1;
+    auto ref second = first;
 }
 
 --------------------------------------------------------------------------------
@@ -54,13 +54,13 @@ void main()
 D 2.111: align(default)
 ================================================================================
 
-struct S
+struct Header
 {
-    align(4)
+    align(8)
     {
-        byte x;
-        align(default) long y;
-        long z;
+        byte tag;
+        align(default) long size;
+        long crc;
     }
 }
 
@@ -99,18 +99,18 @@ struct S
 D 2.111: delete is no longer a keyword
 ================================================================================
 
-enum Action
+enum Operation
 {
-    add, delete
+    insert, delete
 }
 
-void delete(T)(T obj)
+void delete(K)(K key)
 {
 }
 
-void callIt()
+void purge()
 {
-    delete(1);
+    delete(42);
 }
 
 --------------------------------------------------------------------------------
@@ -195,12 +195,12 @@ mixin foo.bar!(int) baz;
 D 2.111: placement new
 ================================================================================
 
-void start() @system @nogc
+void boot() @system @nogc
 {
-    S s;
-    auto p = new (s) S(3.14, 42, 'X');
-    auto q = new (s) int[3];
-    auto obj = new (buffer) class {};
+    Packet packet;
+    auto head = new (packet) Packet(2.5, 17, 'q');
+    auto tail = new (packet) int[8];
+    auto node = new (arena) class {};
 }
 
 --------------------------------------------------------------------------------
@@ -346,12 +346,12 @@ int add(int a) __rvalue => a + 2;
 D 2.111: shortened method syntax in constructors
 ================================================================================
 
-struct Number
+struct Counter
 {
-    int x;
-    void vf(int);
-    this(int x) => vf(x);
-    this(float w) => this(cast(int) w);
+    int total;
+    void reset(int);
+    this(int start) => reset(start);
+    this(float scale) => this(cast(int) scale);
 }
 
 --------------------------------------------------------------------------------
@@ -458,7 +458,7 @@ struct S
 D 2.113: static array length inference with $
 ================================================================================
 
-int[$] arr = [1, 2, 3];
+int[$] primes = [2, 3, 5];
 
 --------------------------------------------------------------------------------
 
@@ -747,13 +747,13 @@ void main()
 D 2.114: tuple unpacking in foreach (DIP1053)
 ================================================================================
 
-void main()
+void report()
 {
-    foreach ((i, s); [tuple(1, "one"), tuple(2, "two")]) {}
-    foreach ((int i, string s); []) {}
-    foreach ((a, (b, c)); t) {}
-    foreach ((i, s); 0 .. 10) {}
-    foreach (ref (i, s); arr) {}
+    foreach ((key, label); [pack(10, "ten"), pack(20, "twenty")]) {}
+    foreach ((int key, string label); []) {}
+    foreach ((x, (y, z)); rows) {}
+    foreach ((index, word); 3 .. 9) {}
+    foreach (ref (left, right); pairs) {}
 }
 
 --------------------------------------------------------------------------------
