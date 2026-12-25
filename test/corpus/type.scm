@@ -216,3 +216,42 @@ void f()
                   (expression
                     (int_literal))))
               (identifier))))))))
+
+================================================================================
+Pointer declarations after another declaration
+================================================================================
+void link()
+{
+    int count;
+    Node* head = first;
+    size_t* total = &count;
+}
+
+---
+
+(source_file
+  (function_declaration
+    (type
+      (void))
+    (identifier)
+    (parameters)
+    (function_body
+      (block_statement
+        (variable_declaration
+          (type
+            (int))
+          (declarator
+            (identifier)))
+        (variable_declaration
+          (type
+            (identifier))
+          (declarator
+            (identifier)
+            (identifier)))
+        (variable_declaration
+          (type
+            (identifier))
+          (declarator
+            (identifier)
+            (unary_expression
+              (identifier))))))))

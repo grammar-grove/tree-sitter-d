@@ -519,12 +519,16 @@ module.exports = grammar({
     //
     variable_declaration: ($) =>
       choice(
-        seq(
-          repeat($._attribute),
-          repeat($.storage_class),
-          $.type,
-          commaSep1(choice($.declarator, $.bitfield_declarator)),
-          ";",
+        // T* p = x declares a pointer: a product is never assignable
+        prec.dynamic(
+          1,
+          seq(
+            repeat($._attribute),
+            repeat($.storage_class),
+            $.type,
+            commaSep1(choice($.declarator, $.bitfield_declarator)),
+            ";",
+          ),
         ),
         // D 2.114 (DIP1053, -preview=tuples): TuplePattern = AssignExpression ;
         // (no storage classes or attributes precede the pattern, per the spec)
