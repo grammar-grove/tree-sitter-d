@@ -243,3 +243,53 @@ enum
           (string_literal
             (quoted_string))))
       (identifier))))
+
+================================================================================
+Manifest constant declared without a value
+================================================================================
+version (Documentation)
+{
+    enum size_t stride;
+}
+
+---
+
+(source_file
+  (conditional_declaration
+    (condition
+      (version_condition
+        (version)
+        (identifier)))
+    (manifest_constant
+      (enum)
+      (type
+        (identifier))
+      (manifest_declarator
+        (identifier)))))
+
+================================================================================
+Zero length pointer array as enum base type
+================================================================================
+enum Slot : short*[0]
+{
+    none = short*[0].init,
+}
+
+---
+
+(source_file
+  (enum_declaration
+    (enum)
+    (identifier)
+    (type
+      (short)
+      (expression
+        (int_literal)))
+    (enum_member
+      (identifier)
+      (primary_expression
+        (type
+          (short)
+          (expression
+            (int_literal)))
+        (identifier)))))

@@ -9192,6 +9192,10 @@
           "named": true
         },
         {
+          "type": "ref",
+          "named": true
+        },
+        {
           "type": "return",
           "named": true
         },

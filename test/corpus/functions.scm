@@ -690,3 +690,43 @@ void foo() pure @property;
       (at_attribute
         (identifier)))
     (function_body)))
+
+================================================================================
+Member function returning by ref scope
+================================================================================
+struct Ring
+{
+    int[] view() return ref scope inout pure
+    {
+        return slots;
+    }
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (struct)
+    (identifier)
+    (aggregate_body
+      (function_declaration
+        (type
+          (int))
+        (identifier)
+        (parameters)
+        (member_function_attribute
+          (return))
+        (member_function_attribute
+          (ref))
+        (member_function_attribute
+          (scope))
+        (member_function_attribute
+          (inout))
+        (member_function_attribute
+          (pure))
+        (function_body
+          (block_statement
+            (return_statement
+              (return)
+              (expression
+                (identifier)))))))))

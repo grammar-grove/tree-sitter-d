@@ -562,10 +562,14 @@ module.exports = grammar({
         repeat($.storage_class),
         $.enum,
         repeat($.storage_class),
-        optional($.type),
-        commaSep1($.manifest_declarator),
-        ";",
+        choice(
+          seq(optional($.type), commaSep1($.manifest_declarator), ";"),
+          // without a value, as documentation-only declarations are written
+          seq($.type, alias($._uninitialized_declarator, $.manifest_declarator), ";"),
+        ),
       ),
+
+    _uninitialized_declarator: ($) => $.identifier,
 
     manifest_declarator: ($) =>
       choice(seq($.identifier, "=", $._initializer), seq($.identifier, $.template_parameters, "=", $._initializer)),
@@ -941,8 +945,14 @@ module.exports = grammar({
         seq($.void, ".", $.identifier),
         seq("(", $.expression_list, ")"),
         seq($.type_ctor, "(", $.type, ")", ".", $.identifier),
+        seq(alias($._suffixed_builtin_type, $.type), ".", $.identifier),
         seq($.vector_type, ".", $.identifier),
       ),
+
+    // a property of a type such as int*[0], which cannot be read as an expression
+    // The head is its own rule so that both readings are kept until the "." decides.
+    _suffixed_builtin_type: ($) => seq($._property_type_head, repeat1($._type_suffix)),
+    _property_type_head: ($) => choice($._builtin_type, $.void),
 
     _primary_expr: ($) =>
       choice(
@@ -1807,7 +1817,7 @@ module.exports = grammar({
     _function_attribute: ($) => choice($._function_attribute_kwd, $.at_attribute, $.rvalue),
 
     member_function_attribute: ($) =>
-      choice($.const, $.immutable, $.inout, $.return, $.scope, $.shared, $._function_attribute),
+      choice($.const, $.immutable, $.inout, $.ref, $.return, $.scope, $.shared, $._function_attribute),
 
     //
     // Function Body
@@ -2122,6 +2132,7 @@ module.exports = grammar({
     [$.storage_class, $.synchronized_statement],
     [$.storage_class, $.scope_guard_statement],
     [$._type2, $.parameter_attribute],
+    [$._type2, $._property_type_head],
   ],
 });
 

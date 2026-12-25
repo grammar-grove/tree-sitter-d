@@ -2521,44 +2521,80 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "type"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "type"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "manifest_declarator"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "manifest_declarator"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "STRING",
+                  "value": ";"
+                }
+              ]
             },
             {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "manifest_declarator"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": ","
-                  },
-                  {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "type"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
                     "type": "SYMBOL",
-                    "name": "manifest_declarator"
-                  }
-                ]
-              }
+                    "name": "_uninitialized_declarator"
+                  },
+                  "named": true,
+                  "value": "manifest_declarator"
+                },
+                {
+                  "type": "STRING",
+                  "value": ";"
+                }
+              ]
             }
           ]
-        },
-        {
-          "type": "STRING",
-          "value": ";"
         }
       ]
+    },
+    "_uninitialized_declarator": {
+      "type": "SYMBOL",
+      "name": "identifier"
     },
     "manifest_declarator": {
       "type": "CHOICE",
@@ -4928,6 +4964,28 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_suffixed_builtin_type"
+              },
+              "named": true,
+              "value": "type"
+            },
+            {
+              "type": "STRING",
+              "value": "."
+            },
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
               "type": "SYMBOL",
               "name": "vector_type"
             },
@@ -4940,6 +4998,35 @@
               "name": "identifier"
             }
           ]
+        }
+      ]
+    },
+    "_suffixed_builtin_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_property_type_head"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_type_suffix"
+          }
+        }
+      ]
+    },
+    "_property_type_head": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_builtin_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "void"
         }
       ]
     },
@@ -11582,6 +11669,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "ref"
+        },
+        {
+          "type": "SYMBOL",
           "name": "return"
         },
         {
@@ -13749,6 +13840,10 @@
     [
       "_type2",
       "parameter_attribute"
+    ],
+    [
+      "_type2",
+      "_property_type_head"
     ]
   ],
   "precedences": [

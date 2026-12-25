@@ -218,6 +218,34 @@ void f()
               (identifier))))))))
 
 ================================================================================
+Properties of suffixed built-in types
+================================================================================
+auto width = ubyte[4].sizeof;
+auto blank = dchar[].init;
+
+---
+
+(source_file
+  (auto_declaration
+    (storage_class
+      (auto))
+    (identifier)
+    (primary_expression
+      (type
+        (ubyte)
+        (expression
+          (int_literal)))
+      (identifier)))
+  (auto_declaration
+    (storage_class
+      (auto))
+    (identifier)
+    (primary_expression
+      (type
+        (dchar))
+      (identifier))))
+
+================================================================================
 Pointer declarations after another declaration
 ================================================================================
 void link()
