@@ -184,7 +184,7 @@ Vector type primary expr
 ================================================================================
 void f()
 {
-        enum E2 : __vector(float[2]) { a = __vector(float[2]).init, }
+        enum Lanes : __vector(float[4]) { zero = __vector(float[4]).init, }
 }
 --------------------------------------------------------------------------------
 

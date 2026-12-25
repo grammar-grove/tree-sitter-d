@@ -276,7 +276,7 @@ Alias reassignment
 template  t(alias F, Args...)
 {
    alias A = AliasSeq!();
-    static foreach (Arg; Args)
+    static foreach (Member; Members)
         A = AliasSeq!(A, F!Arg);
 }
 

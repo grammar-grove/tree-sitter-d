@@ -182,7 +182,7 @@ enum
 {
     value0,
     @("uda1") value1,
-    @("uda2") @("uda3") value2,
+    @("north") @("south") heading,
     @uda4 value3,
     @uda5 @uda6 value4,
     @("uda7") @uda8 value5,

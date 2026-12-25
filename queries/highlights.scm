@@ -5,7 +5,7 @@
 ; Copyright 2024 Garrett D'Amore
 ;
 ; Distributed under the MIT License.
-; (See accompanying file LICENSE.txt or https://opensource.org/licenses/MIT)
+; (See accompanying file LICENSE or https://opensource.org/licenses/MIT)
 ; SPDX-License-Identifier: MIT
 
 (string_literal) @string
@@ -234,12 +234,6 @@
     (real)
     (double)
     (float)
-    (size_t)
-    (ptrdiff_t)
-    (string)
-    (cstring)
-    (wstring)
-    (noreturn)
 ] @type.builtin
 
 [
@@ -259,6 +253,10 @@
 ; this covers other cases where the identifier can only
 ; be a type (such as in an is-expression on a constraint)
 (type (identifier) @type)
+
+; Aliases declared in object.d, which are ordinary identifiers to the parser.
+((type . (identifier) @type.builtin .)
+  (#any-of? @type.builtin "size_t" "ptrdiff_t" "string" "cstring" "wstring" "dstring" "noreturn"))
 
 ; these are listed last, because they override keyword queries
 (identity_expression (in) @operator)

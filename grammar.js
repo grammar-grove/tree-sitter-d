@@ -4,7 +4,7 @@
  * Copyright 2024 Garrett D'Amore
  *
  * Distributed under the MIT License.
- * (See accompanying file LICENSE.txt or https://opensource.org/licenses/MIT)
+ * (See accompanying file LICENSE or https://opensource.org/licenses/MIT)
  * SPDX-License-Identifier: MIT
  */
 
@@ -123,15 +123,7 @@ module.exports = grammar({
                             seq(
                               "/+",
                               repeat(
-                                choice(
-                                  /[^+]/,
-                                  /\++[^+\/]/,
-                                  seq(
-                                    "/+",
-                                    repeat(choice(/[^+]/, /\++[^+\/]/)),
-                                    /\++\//,
-                                  ),
-                                ),
+                                choice(/[^+]/, /\++[^+\/]/, seq("/+", repeat(choice(/[^+]/, /\++[^+\/]/)), /\++\//)),
                               ),
                               /\++\//,
                             ),
@@ -163,11 +155,7 @@ module.exports = grammar({
     // we aren't tokenizing this yet
     _token_string_tokens: ($) => repeat1($._token_string_token),
 
-    _token_string_token: ($) =>
-      choice(
-        seq("{", optional($._token_string_tokens), "}"),
-        $._token_no_braces,
-      ),
+    _token_string_token: ($) => choice(seq("{", optional($._token_string_tokens), "}"), $._token_no_braces),
 
     _token_no_braces: ($) =>
       choice(
@@ -343,15 +331,6 @@ module.exports = grammar({
     cfloat: (_$) => token("cfloat"),
     cdouble: (_$) => token("cdouble"),
     creal: (_$) => token("creal"),
-    // builtin aliased types
-    size_t: (_$) => token("size_t"),
-    ptrdiff_t: (_$) => token("ptrdiff_t"),
-    string: (_$) => token("string"),
-    cstring: (_$) => token("cstring"),
-    dstring: (_$) => token("dstring"),
-    wstring: (_$) => token("wstring"),
-    noreturn: (_$) => token("noreturn"),
-
     //
     // builtin constants
     //
@@ -470,29 +449,20 @@ module.exports = grammar({
     // prefer the static to be more tightly bound to the import, but for
     // syntax tree analysis it probably does not matter much.
     //
-    import_declaration: ($) =>
-      seq(repeat($._attribute), $.import, $._import_list, ";"),
+    import_declaration: ($) => seq(repeat($._attribute), $.import, $._import_list, ";"),
 
     _import_list: ($) =>
-      choice(
-        seq($.imported, optional(seq(",", $._import_list))),
-        seq($.imported, ":", commaSep1($.import_bind)),
-      ),
+      choice(seq($.imported, optional(seq(",", $._import_list))), seq($.imported, ":", commaSep1($.import_bind))),
 
     // libdparse calls this single_import
-    imported: ($) =>
-      choice(
-        $.module_fqn,
-        seq(field("alias", $.identifier), "=", $.module_fqn),
-      ),
+    imported: ($) => choice($.module_fqn, seq(field("alias", $.identifier), "=", $.module_fqn)),
 
     import_bind: ($) => seq($.identifier, optional(seq("=", $.identifier))),
 
     //
     // Mixin Declaration
     //
-    mixin_declaration: ($) =>
-      seq(repeat($._attribute), $.mixin_expression, ";"),
+    mixin_declaration: ($) => seq(repeat($._attribute), $.mixin_expression, ";"),
 
     /**************************************************
      *
@@ -577,20 +547,10 @@ module.exports = grammar({
     _declarator_identifier_list: ($) => prec.right(commaSep1($.identifier)),
 
     declarator: ($) =>
-      prec.right(
-        seq(
-          $.identifier,
-          optional(seq(optional($.template_parameters), "=", $._initializer)),
-        ),
-      ),
+      prec.right(seq($.identifier, optional(seq(optional($.template_parameters), "=", $._initializer)))),
 
     bitfield_declarator: ($) =>
-      prec.right(
-        choice(
-          seq(":", $._expr),
-          seq($.identifier, ":", $._expr, optional(seq("=", $._initializer))),
-        ),
-      ),
+      prec.right(choice(seq(":", $._expr), seq($.identifier, ":", $._expr, optional(seq("=", $._initializer))))),
 
     manifest_constant: ($) =>
       seq(
@@ -604,10 +564,7 @@ module.exports = grammar({
       ),
 
     manifest_declarator: ($) =>
-      choice(
-        seq($.identifier, "=", $._initializer),
-        seq($.identifier, $.template_parameters, "=", $._initializer),
-      ),
+      choice(seq($.identifier, "=", $._initializer), seq($.identifier, $.template_parameters, "=", $._initializer)),
 
     //
     // Storage Classes
@@ -643,23 +600,11 @@ module.exports = grammar({
     // Auto Declaration
     //
     auto_declaration: ($) =>
-      prec.right(
-        seq(
-          repeat($._attribute),
-          repeat1($.storage_class),
-          commaSep1($._auto_assignment),
-          ";",
-        ),
-      ),
+      prec.right(seq(repeat($._attribute), repeat1($.storage_class), commaSep1($._auto_assignment), ";")),
 
     _auto_assignment: ($) =>
       choice(
-        seq(
-          field("variable", $.identifier),
-          optional($.template_parameters),
-          "=",
-          field("value", $._initializer),
-        ),
+        seq(field("variable", $.identifier), optional($.template_parameters), "=", field("value", $._initializer)),
         // D 2.114 (DIP1053): TuplePattern = AssignExpression
         seq($.tuple_pattern, "=", field("value", $._expr)),
       ),
@@ -673,13 +618,7 @@ module.exports = grammar({
         choice(
           seq($.alias, $.this, "=", $.identifier, ";"),
           seq($.alias, commaSep1($.alias_initializer), ";"),
-          seq(
-            $.alias,
-            repeat($.storage_class),
-            $.type,
-            $._declarator_identifier_list,
-            ";",
-          ),
+          seq($.alias, repeat($.storage_class), $.type, $._declarator_identifier_list, ";"),
           seq(
             $.alias,
             repeat($.storage_class),
@@ -695,20 +634,8 @@ module.exports = grammar({
 
     alias_initializer: ($) =>
       choice(
-        seq(
-          $.identifier,
-          optional($.template_parameters),
-          "=",
-          repeat($.storage_class),
-          $.type,
-        ),
-        seq(
-          $.identifier,
-          optional($.template_parameters),
-          "=",
-          repeat($.storage_class),
-          $.function_literal,
-        ),
+        seq($.identifier, optional($.template_parameters), "=", repeat($.storage_class), $.type),
+        seq($.identifier, optional($.template_parameters), "=", repeat($.storage_class), $.function_literal),
         seq(
           $.identifier,
           optional($.template_parameters),
@@ -755,8 +682,7 @@ module.exports = grammar({
      *
      */
 
-    type: ($) =>
-      prec.right(seq(repeat($.type_ctor), $._type2, repeat($._type_suffix))),
+    type: ($) => prec.right(seq(repeat($.type_ctor), $._type2, repeat($._type_suffix))),
 
     type_ctor: ($) => choice($.const, $.immutable, $.inout, $.shared),
 
@@ -805,13 +731,6 @@ module.exports = grammar({
         $.cfloat, // deprecated
         $.cdouble, // deprecated
         $.creal, // deprecated
-        $.size_t,
-        $.ptrdiff_t,
-        $.string,
-        $.cstring,
-        $.dstring,
-        $.wstring,
-        $.noreturn,
       ),
 
     // we call out void specially because it is not always a basic type
@@ -830,8 +749,7 @@ module.exports = grammar({
         ),
       ),
 
-    _identifier_or_template_instance: ($) =>
-      choice($.identifier, $.template_instance),
+    _identifier_or_template_instance: ($) => choice($.identifier, $.template_instance),
 
     // NB: we have inlined some of the forms of the type suffixes
     // here, in order to avoid some of the problems that can occur
@@ -855,8 +773,7 @@ module.exports = grammar({
     //
     // Typeof
     //
-    typeof_expression: ($) =>
-      seq($.typeof, "(", choice($.expression, $.return), ")"),
+    typeof_expression: ($) => seq($.typeof, "(", choice($.expression, $.return), ")"),
 
     // Mixin Type replaced by mixin_expression (evaluates identically)
 
@@ -866,13 +783,9 @@ module.exports = grammar({
 
     attribute_declaration: ($) => seq(repeat1($._attribute), ":"),
 
-    align_attribute: ($) =>
-      prec.right(
-        seq($.align, optional(seq("(", choice($.expression, $.default), ")"))),
-      ),
+    align_attribute: ($) => prec.right(seq($.align, optional(seq("(", choice($.expression, $.default), ")")))),
 
-    deprecated_attribute: ($) =>
-      prec.right(seq($.deprecated, optional(seq("(", $.expression, ")")))),
+    deprecated_attribute: ($) => prec.right(seq($.deprecated, optional(seq("(", $.expression, ")")))),
 
     _attribute: ($) =>
       prec.right(
@@ -931,12 +844,7 @@ module.exports = grammar({
             seq("Objective", "-", "C"),
             seq("C", "++"),
             // this tecnically permits assignment operations, which is wrong, but simpler
-            seq(
-              "C",
-              "++",
-              ",",
-              optional(alias($._argument_list, $.namespace_list)),
-            ),
+            seq("C", "++", ",", optional(alias($._argument_list, $.namespace_list))),
             seq("C", "++", ",", $.class),
             seq("C", "++", ",", $.struct),
           ),
@@ -948,8 +856,7 @@ module.exports = grammar({
 
     arguments: ($) => seq("(", optional($._argument_list), ")"),
 
-    named_argument: ($) =>
-      choice($.expression, seq($.identifier, ":", $.expression)),
+    named_argument: ($) => choice($.expression, seq($.identifier, ":", $.expression)),
 
     _named_argument_list: ($) => prec.right(commaSep1Comma($.named_argument)),
 
@@ -975,10 +882,7 @@ module.exports = grammar({
       ),
 
     pragma_expression: ($) =>
-      choice(
-        seq($.pragma, "(", $.identifier, ")"),
-        seq($.pragma, "(", $.identifier, ",", $._argument_list, ")"),
-      ),
+      choice(seq($.pragma, "(", $.identifier, ")"), seq($.pragma, "(", $.identifier, ",", $._argument_list, ")")),
 
     //
     // 3.7 EXPRESSIONS
@@ -1000,13 +904,7 @@ module.exports = grammar({
     expression: ($) => $._expr,
     _expr: ($) =>
       prec.left(
-        choice(
-          $.assignment_expression,
-          $.ternary_expression,
-          $.binary_expression,
-          $.ternary_expression,
-          $._unary_expr,
-        ),
+        choice($.assignment_expression, $.ternary_expression, $.binary_expression, $.ternary_expression, $._unary_expr),
       ),
 
     ternary_expression: ($) =>
@@ -1072,10 +970,7 @@ module.exports = grammar({
     // also covers slicing (we renamed from slice,
     // and deleted the old index expression as it was redundant)
     index_expression: ($) =>
-      choice(
-        seq($._unary_expr, "[", "]"),
-        seq($._unary_expr, "[", commaSep1Comma($.index), "]"),
-      ),
+      choice(seq($._unary_expr, "[", "]"), seq($._unary_expr, "[", commaSep1Comma($.index), "]")),
 
     index: ($) => seq($.expression, optional(seq("..", $.expression))),
 
@@ -1084,22 +979,7 @@ module.exports = grammar({
         -1,
         binaryOp(
           $._expr,
-          choice(
-            "=",
-            "+=",
-            "-=",
-            "*=",
-            "/=",
-            "%=",
-            "&=",
-            "|=",
-            "^=",
-            "~=",
-            "<<=",
-            ">>=",
-            ">>>=",
-            "^^=",
-          ),
+          choice("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "~=", "<<=", ">>=", ">>>=", "^^="),
           $._expr,
         ),
       ),
@@ -1120,59 +1000,34 @@ module.exports = grammar({
         $.power_expression,
       ),
 
-    logical_or_expression: ($) =>
-      prec.left("logical_or", binaryOp($._expr, "||", $._expr)),
+    logical_or_expression: ($) => prec.left("logical_or", binaryOp($._expr, "||", $._expr)),
 
-    logical_and_expression: ($) =>
-      prec.left("logical_and", binaryOp($._expr, "&&", $._expr)),
+    logical_and_expression: ($) => prec.left("logical_and", binaryOp($._expr, "&&", $._expr)),
 
-    or_expression: ($) =>
-      prec.left("inclusive_or", binaryOp($._expr, "|", $._expr)),
+    or_expression: ($) => prec.left("inclusive_or", binaryOp($._expr, "|", $._expr)),
 
-    xor_expression: ($) =>
-      prec.left("exclusive_or", binaryOp($._expr, "^", $._expr)),
+    xor_expression: ($) => prec.left("exclusive_or", binaryOp($._expr, "^", $._expr)),
 
-    and_expression: ($) =>
-      prec.left("bitwise_and", binaryOp($._expr, "&", $._expr)),
+    and_expression: ($) => prec.left("bitwise_and", binaryOp($._expr, "&", $._expr)),
 
-    equal_expression: ($) =>
-      prec.left("compare", binaryOp($._expr, choice("==", "!="), $._expr)),
+    equal_expression: ($) => prec.left("compare", binaryOp($._expr, choice("==", "!="), $._expr)),
 
-    rel_expression: ($) =>
-      prec.left(
-        "compare",
-        binaryOp($._expr, choice("<=", "<", ">", ">="), $._expr),
-      ),
+    rel_expression: ($) => prec.left("compare", binaryOp($._expr, choice("<=", "<", ">", ">="), $._expr)),
 
-    identity_expression: ($) =>
-      prec.left(
-        "compare",
-        seq($._expr, choice($.not_is, $.not_in, $.in, $.is), $._expr),
-      ),
+    identity_expression: ($) => prec.left("compare", seq($._expr, choice($.not_is, $.not_in, $.in, $.is), $._expr)),
 
-    add_expression: ($) =>
-      prec.left("add", binaryOp($._expr, choice("+", "-", "~"), $._expr)),
+    add_expression: ($) => prec.left("add", binaryOp($._expr, choice("+", "-", "~"), $._expr)),
 
-    mul_expression: ($) =>
-      prec.left("multiply", binaryOp($._expr, choice("*", "/", "%"), $._expr)),
+    mul_expression: ($) => prec.left("multiply", binaryOp($._expr, choice("*", "/", "%"), $._expr)),
 
-    shift_expression: ($) =>
-      prec.left("shift", binaryOp($._expr, choice("<<", ">>", ">>>"), $._expr)),
+    shift_expression: ($) => prec.left("shift", binaryOp($._expr, choice("<<", ">>", ">>>"), $._expr)),
 
-    power_expression: ($) =>
-      prec.left("power", binaryOp($._expr, "^^", $._unary_expr)),
+    power_expression: ($) => prec.left("power", binaryOp($._expr, "^^", $._unary_expr)),
 
-    postfix_expression: ($) =>
-      prec.left(seq($._unary_expr, field("operator", choice("++", "--")))),
+    postfix_expression: ($) => prec.left(seq($._unary_expr, field("operator", choice("++", "--")))),
 
     unary_expression: ($) =>
-      prec.right(
-        "unary",
-        seq(
-          field("operator", choice("~", "+", "-", "!", "*", "&", "++", "--")),
-          $._unary_expr,
-        ),
-      ),
+      prec.right("unary", seq(field("operator", choice("~", "+", "-", "!", "*", "&", "++", "--")), $._unary_expr)),
 
     _unary_expr: ($) =>
       choice(
@@ -1224,12 +1079,7 @@ module.exports = grammar({
     //
     assert_expression: ($) => seq($.assert, "(", $.assert_arguments, ")"),
 
-    assert_arguments: ($) =>
-      seq(
-        $.expression,
-        optional(seq(",", commaSep1($.expression))),
-        optional(","),
-      ),
+    assert_arguments: ($) => seq($.expression, optional(seq(",", commaSep1($.expression))), optional(",")),
 
     //
     // Mixin expression.  The result may be an lvalue.
@@ -1254,13 +1104,7 @@ module.exports = grammar({
           seq($.new, "(", $.expression, ")", $.type),
           seq($.new, "(", $.expression, ")", $.type, "[", $.expression, "]"),
           prec(1, seq($.new, "(", $.expression, ")", $.type, $.arguments)),
-          seq(
-            $.new,
-            $.class,
-            optional($.arguments),
-            optional($._base_class_list),
-            $.aggregate_body,
-          ),
+          seq($.new, $.class, optional($.arguments), optional($._base_class_list), $.aggregate_body),
           // placement new for anonymous classes: new ( buffer ) class { ... }
           prec(
             1,
@@ -1278,8 +1122,7 @@ module.exports = grammar({
         ),
       ),
 
-    typeid_expression: ($) =>
-      seq($.typeid, "(", choice($.type, $.expression), ")"),
+    typeid_expression: ($) => seq($.typeid, "(", choice($.type, $.expression), ")"),
 
     is_expression: ($) =>
       prec.right(
@@ -1288,13 +1131,7 @@ module.exports = grammar({
           "(",
           $.type,
           optional($.identifier),
-          optional(
-            seq(
-              choice("==", ":"),
-              $.type_specialization,
-              optional(seq(",", $._template_parameter_list)),
-            ),
-          ),
+          optional(seq(choice("==", ":"), $.type_specialization, optional(seq(",", $._template_parameter_list)))),
           ")",
         ),
       ),
@@ -1324,32 +1161,17 @@ module.exports = grammar({
     raw_string: ($) =>
       choice(
         seq("`", token.immediate(prec(1, /[^`]*/)), token.immediate(/`[cdw]?/)),
-        seq(
-          'r"',
-          token.immediate(prec(1, /[^"]*/)),
-          token.immediate(/"[cdw]?/),
-        ),
+        seq('r"', token.immediate(prec(1, /[^"]*/)), token.immediate(/"[cdw]?/)),
       ),
 
-    hex_string: ($) =>
-      seq(
-        'x"',
-        token.immediate(prec(1, /[0-9A-Fa-f\s]*/)),
-        token.immediate(/"[cdw]?/),
-      ),
+    hex_string: ($) => seq('x"', token.immediate(prec(1, /[0-9A-Fa-f\s]*/)), token.immediate(/"[cdw]?/)),
 
     // _unescaped_string_content: (_) => token.immediate(/[^"\\]+/),
 
     quoted_string: ($) =>
       seq(
         '"',
-        repeat(
-          choice(
-            token.immediate(prec(1, /[^"\\]+/)),
-            $.escape_sequence,
-            $.htmlentity,
-          ),
-        ),
+        repeat(choice(token.immediate(prec(1, /[^"\\]+/)), $.escape_sequence, $.htmlentity)),
         token.immediate(/"[cdw]?/),
       ),
 
@@ -1381,18 +1203,13 @@ module.exports = grammar({
         choice('"', '$"'), // tailing "$" special
       ),
 
-    interpolated_token_string: ($) =>
-      seq("iq{", optional($._i_token_string_tokens), "}"),
+    interpolated_token_string: ($) => seq("iq{", optional($._i_token_string_tokens), "}"),
 
     // we aren't tokenizing this yet
-    _i_token_string_tokens: ($) =>
-      repeat1(choice($._token_string_token, $.interpolation_expression)),
+    _i_token_string_tokens: ($) => repeat1(choice($._token_string_token, $.interpolation_expression)),
 
     _i_token_string_token: ($) =>
-      choice(
-        seq("{", optional($._i_token_string_tokens), "}"),
-        choice($._token_no_braces, $.interpolation_expression),
-      ),
+      choice(seq("{", optional($._i_token_string_tokens), "}"), choice($._token_no_braces, $.interpolation_expression)),
 
     // string literal stuff
     string_literal: ($) =>
@@ -1407,24 +1224,14 @@ module.exports = grammar({
         $.interpolated_token_string,
       ),
 
-    char_literal: ($) =>
-      choice(
-        /'[^\\']'/,
-        seq("'", choice($.escape_sequence, $.htmlentity), "'"),
-      ),
+    char_literal: ($) => choice(/'[^\\']'/, seq("'", choice($.escape_sequence, $.htmlentity), "'")),
 
     // NB: array_literals are a super set of associative array literals,
     // and grammatically the two are not distinguishable.
-    array_literal: ($) =>
-      seq("[", optional(commaSep1Comma($._array_member_init)), "]"),
+    array_literal: ($) => seq("[", optional(commaSep1Comma($._array_member_init)), "]"),
 
     _array_member_init: ($) =>
-      choice(
-        seq(
-          optional(seq(field("key", $.expression), ":")),
-          field("value", $._non_void_initializer),
-        ),
-      ),
+      choice(seq(optional(seq(field("key", $.expression), ":")), field("value", $._non_void_initializer))),
 
     //
     // Function Literal
@@ -1462,27 +1269,16 @@ module.exports = grammar({
             "=>",
             $._expr,
           ),
-          seq(
-            optional(seq(optional($.auto), $.ref)),
-            $._parameter_with_member_attributes,
-            $._specified_function_body,
-          ),
-          seq(
-            optional(seq(optional($.auto), $.ref)),
-            $._parameter_with_member_attributes,
-            "=>",
-            $._expr,
-          ),
+          seq(optional(seq(optional($.auto), $.ref)), $._parameter_with_member_attributes, $._specified_function_body),
+          seq(optional(seq(optional($.auto), $.ref)), $._parameter_with_member_attributes, "=>", $._expr),
           $._specified_function_body,
           seq($.identifier, "=>", $._expr),
         ),
       ),
 
-    _parameter_with_attributes: ($) =>
-      seq($.parameters, repeat($._function_attribute)),
+    _parameter_with_attributes: ($) => seq($.parameters, repeat($._function_attribute)),
 
-    _parameter_with_member_attributes: ($) =>
-      seq($._parameters, repeat($.member_function_attribute)),
+    _parameter_with_member_attributes: ($) => seq($._parameters, repeat($.member_function_attribute)),
 
     special_keyword: (_$) =>
       choice(
@@ -1504,8 +1300,7 @@ module.exports = grammar({
     //
 
     // this does not include the empty statement - that usage is deprecated
-    _statement: ($) =>
-      choice($._statement_no_case_no_default, $.case_statement),
+    _statement: ($) => choice($._statement_no_case_no_default, $.case_statement),
 
     _declarations_and_statements: ($) => repeat1($._declaration_or_statement),
 
@@ -1550,72 +1345,32 @@ module.exports = grammar({
     // a label can appear at the end of the a scope, otherwise  it must be followed by a decl or statement.
     label: ($) => seq($.identifier, ":"),
 
-    block_statement: ($) =>
-      seq(
-        "{",
-        optional($._declarations_and_statements),
-        optional($.label),
-        "}",
-      ),
+    block_statement: ($) => seq("{", optional($._declarations_and_statements), optional($.label), "}"),
 
     expression_statement: ($) => seq($.expression_list, ";"),
 
-    if_statement: ($) =>
-      prec.right(
-        seq(
-          $.if,
-          $.if_condition,
-          $.consequence,
-          optional(seq($.else, $.alternative)),
-        ),
-      ),
+    if_statement: ($) => prec.right(seq($.if, $.if_condition, $.consequence, optional(seq($.else, $.alternative)))),
 
-    if_condition: ($) =>
-      seq("(", choice($._expr, $._if_condition_decl), ")"),
+    if_condition: ($) => seq("(", choice($._expr, $._if_condition_decl), ")"),
 
     // IfConditionStorageClass: scope | auto | ref | TypeCtor (combinations allowed)
     _if_condition_decl: ($) =>
       choice(
-        seq(
-          repeat1(choice($.scope, $.auto, $.ref, $.type_ctor)),
-          $.identifier,
-          "=",
-          $.expression,
-        ),
-        seq(
-          repeat(choice($.scope, $.auto, $.ref, $.type_ctor)),
-          $.type,
-          $.identifier,
-          "=",
-          $.expression,
-        ), // type constructors already bound to type
+        seq(repeat1(choice($.scope, $.auto, $.ref, $.type_ctor)), $.identifier, "=", $.expression),
+        seq(repeat(choice($.scope, $.auto, $.ref, $.type_ctor)), $.type, $.identifier, "=", $.expression), // type constructors already bound to type
       ),
 
     while_statement: ($) => seq($.while, $.if_condition, $.body),
 
-    do_statement: ($) =>
-      seq($.do, $.body, $.while, "(", field("condition", $.expression), ")"),
+    do_statement: ($) => seq($.do, $.body, $.while, "(", field("condition", $.expression), ")"),
 
     //
     // For Statement
     //
     for_statement: ($) =>
-      seq(
-        $.for,
-        "(",
-        $._for1,
-        optional($._for2),
-        optional(seq(";", optional($._for3))),
-        ")",
-        $.body,
-      ),
+      seq($.for, "(", $._for1, optional($._for2), optional(seq(";", optional($._for3))), ")", $.body),
 
-    _for1: ($) =>
-      choice(
-        field("init", $._declaration2),
-        field("init", $._statement_no_case_no_default),
-        ";",
-      ),
+    _for1: ($) => choice(field("init", $._declaration2), field("init", $._statement_no_case_no_default), ";"),
     _for2: ($) => field("test", $.expression),
     _for3: ($) => field("step", $.expression_list),
 
@@ -1627,43 +1382,20 @@ module.exports = grammar({
 
     foreach_statement: ($) =>
       choice(
-        seq(
-          $._foreach,
-          "(",
-          commaSep1($.foreach_type),
-          ";",
-          $.expression,
-          ")",
-          $.body,
-        ),
-        seq(
-          $._foreach,
-          "(",
-          $.foreach_type,
-          ";",
-          $.expression,
-          "..",
-          $.expression,
-          ")",
-          $.body,
-        ),
+        seq($._foreach, "(", commaSep1($.foreach_type), ";", $.expression, ")", $.body),
+        seq($._foreach, "(", $.foreach_type, ";", $.expression, "..", $.expression, ")", $.body),
       ),
 
     _foreach_type_attribute: ($) => choice($.ref, $.alias, $.enum, $.scope, $.type_ctor),
 
     foreach_type: ($) =>
       choice(
-        seq(
-          repeat($._foreach_type_attribute),
-          optional($.type),
-          $.identifier,
-        ),
+        seq(repeat($._foreach_type_attribute), optional($.type), $.identifier),
         // D 2.114 (DIP1053): ForeachTypeAttributes? ForeachTuplePattern
         seq(repeat($._foreach_type_attribute), $.foreach_tuple_pattern),
       ),
 
-    foreach_tuple_pattern: ($) =>
-      seq("(", tupleComponents($.foreach_tuple_component), ")"),
+    foreach_tuple_pattern: ($) => seq("(", tupleComponents($.foreach_tuple_component), ")"),
 
     foreach_tuple_component: ($) =>
       prec.right(
@@ -1700,11 +1432,7 @@ module.exports = grammar({
             ":",
             repeat(choice($._declaration, $._statement_no_case_no_default)),
           ),
-          seq(
-            $.default,
-            ":",
-            repeat(choice($._declaration, $._statement_no_case_no_default)),
-          ),
+          seq($.default, ":", repeat(choice($._declaration, $._statement_no_case_no_default))),
         ),
       ),
 
@@ -1725,59 +1453,29 @@ module.exports = grammar({
       ),
 
     // D 2.113: with ( IfCondition ) ScopeStatement | with ( Symbol ) ScopeStatement
-    with_statement: ($) =>
-      seq(
-        $.with,
-        "(",
-        choice($.expression, $._if_condition_decl),
-        ")",
-        $.scope_statement,
-      ),
+    with_statement: ($) => seq($.with, "(", choice($.expression, $._if_condition_decl), ")", $.scope_statement),
 
     synchronized_statement: ($) =>
-      prec.left(
-        seq(
-          $.synchronized,
-          optional(seq("(", $.expression, ")")),
-          $.scope_statement,
-        ),
-      ),
+      prec.left(seq($.synchronized, optional(seq("(", $.expression, ")")), $.scope_statement)),
 
     //
     // Try Statement
     //
-    try_statement: ($) =>
-      prec.right(
-        seq(
-          $.try,
-          $.body,
-          repeat($.catch_statement),
-          optional($.finally_statement),
-        ),
-      ),
+    try_statement: ($) => prec.right(seq($.try, $.body, repeat($.catch_statement), optional($.finally_statement))),
 
-    catch_statement: ($) =>
-      seq($.catch, seq("(", $.type, optional($.identifier), ")"), $.body),
+    catch_statement: ($) => seq($.catch, seq("(", $.type, optional($.identifier), ")"), $.body),
 
     finally_statement: ($) => seq($.finally, $.body),
 
     //
     // Scope Guard Statement
     //
-    scope_guard_statement: ($) =>
-      seq($.scope, "(", choice("exit", "success", "failure"), ")", $.body),
+    scope_guard_statement: ($) => seq($.scope, "(", choice("exit", "success", "failure"), ")", $.body),
 
     //
     // Asm Statement
     //
-    asm_statement: ($) =>
-      seq(
-        $.asm,
-        repeat($._function_attribute),
-        "{",
-        optional($.asm_inline),
-        "}",
-      ),
+    asm_statement: ($) => seq($.asm, repeat($._function_attribute), "{", optional($.asm_inline), "}"),
 
     asm_inline: ($) => repeat1($._token_no_braces),
 
@@ -1799,20 +1497,8 @@ module.exports = grammar({
           seq($.struct, $.aggregate_body), // anonymous struct
           seq($.struct, $.identifier, ";"),
           seq($.struct, $.identifier, $.aggregate_body),
-          seq(
-            $.struct,
-            $.identifier,
-            $.template_parameters,
-            optional($.constraint),
-            ";",
-          ),
-          seq(
-            $.struct,
-            $.identifier,
-            $.template_parameters,
-            optional($.constraint),
-            $.aggregate_body,
-          ),
+          seq($.struct, $.identifier, $.template_parameters, optional($.constraint), ";"),
+          seq($.struct, $.identifier, $.template_parameters, optional($.constraint), $.aggregate_body),
         ),
       ),
 
@@ -1825,20 +1511,8 @@ module.exports = grammar({
           seq($.union, $.aggregate_body), // anonymous union
           seq($.union, $.identifier, ";"),
           seq($.union, $.identifier, $.aggregate_body),
-          seq(
-            $.union,
-            $.identifier,
-            $.template_parameters,
-            optional($.constraint),
-            ";",
-          ),
-          seq(
-            $.union,
-            $.identifier,
-            $.template_parameters,
-            optional($.constraint),
-            $.aggregate_body,
-          ),
+          seq($.union, $.identifier, $.template_parameters, optional($.constraint), ";"),
+          seq($.union, $.identifier, $.template_parameters, optional($.constraint), $.aggregate_body),
         ),
       ),
 
@@ -1852,26 +1526,16 @@ module.exports = grammar({
     // renamed to aggregate initializer, as this is used for
     // all aggregate types (classes, enums, interfaces, structs)
     // also struct_member_initializers is inlined here
-    aggregate_initializer: ($) =>
-      seq("{", optional(commaSep1Comma($.member_initializer)), "}"),
+    aggregate_initializer: ($) => seq("{", optional(commaSep1Comma($.member_initializer)), "}"),
 
     // struct_member_initializer shortened to member_initializer
-    member_initializer: ($) =>
-      seq(optional(seq($.identifier, ":")), $._initializer),
+    member_initializer: ($) => seq(optional(seq($.identifier, ":")), $._initializer),
 
     //
     // Postblit
     //
     postblit: ($) =>
-      seq(
-        repeat($._attribute),
-        $.this,
-        "(",
-        $.this,
-        ")",
-        repeat($.member_function_attribute),
-        $.function_body,
-      ),
+      seq(repeat($._attribute), $.this, "(", $.this, ")", repeat($.member_function_attribute), $.function_body),
 
     //
     // Invariant
@@ -1899,13 +1563,7 @@ module.exports = grammar({
           seq($.class, $.identifier, optional($.template_parameters), ";"),
           seq($.class, $.identifier, $.aggregate_body),
           seq($.class, $.identifier, ":", $._base_class_list, $.aggregate_body),
-          seq(
-            $.class,
-            $.identifier,
-            $.template_parameters,
-            optional($.constraint),
-            $.aggregate_body,
-          ),
+          seq($.class, $.identifier, $.template_parameters, optional($.constraint), $.aggregate_body),
           seq(
             $.class,
             $.identifier,
@@ -1916,15 +1574,7 @@ module.exports = grammar({
             optional($.constraint),
             $.aggregate_body,
           ),
-          seq(
-            $.class,
-            $.identifier,
-            $.template_parameters,
-            ":",
-            $._base_class_list,
-            $.constraint,
-            $.aggregate_body,
-          ),
+          seq($.class, $.identifier, $.template_parameters, ":", $._base_class_list, $.constraint, $.aggregate_body),
         ),
       ),
 
@@ -1941,12 +1591,7 @@ module.exports = grammar({
       seq(
         repeat($._attribute),
         choice(
-          seq(
-            $.this,
-            $.parameters,
-            repeat($.member_function_attribute),
-            $.function_body,
-          ),
+          seq($.this, $.parameters, repeat($.member_function_attribute), $.function_body),
           seq(
             $.this,
             $.template_parameters,
@@ -1955,15 +1600,7 @@ module.exports = grammar({
             optional($.constraint),
             $.function_body,
           ),
-          seq(
-            optional($.shared),
-            $.static,
-            $.this,
-            "(",
-            ")",
-            repeat($.member_function_attribute),
-            $.function_body,
-          ),
+          seq(optional($.shared), $.static, $.this, "(", ")", repeat($.member_function_attribute), $.function_body),
         ),
       ),
 
@@ -1982,8 +1619,7 @@ module.exports = grammar({
     //
     // Alias This
     //
-    alias_this: ($) =>
-      seq(repeat($._attribute), $.alias, $.identifier, $.this, ";"),
+    alias_this: ($) => seq(repeat($._attribute), $.alias, $.identifier, $.this, ";"),
 
     /**************************************************
      *
@@ -1997,27 +1633,9 @@ module.exports = grammar({
         choice(
           seq($.interface, $.identifier, ";"),
           seq($.interface, $.identifier, $.aggregate_body),
-          seq(
-            $.interface,
-            $.identifier,
-            ":",
-            $._base_class_list,
-            $.aggregate_body,
-          ),
-          seq(
-            $.interface,
-            $.identifier,
-            $.template_parameters,
-            $.aggregate_body,
-          ),
-          seq(
-            $.interface,
-            $.identifier,
-            $.template_parameters,
-            ":",
-            $._base_class_list,
-            $.aggregate_body,
-          ),
+          seq($.interface, $.identifier, ":", $._base_class_list, $.aggregate_body),
+          seq($.interface, $.identifier, $.template_parameters, $.aggregate_body),
+          seq($.interface, $.identifier, $.template_parameters, ":", $._base_class_list, $.aggregate_body),
           seq(
             $.interface,
             $.identifier,
@@ -2027,13 +1645,7 @@ module.exports = grammar({
             $.constraint,
             $.aggregate_body,
           ),
-          seq(
-            $.interface,
-            $.identifier,
-            $.template_parameters,
-            $.constraint,
-            $.aggregate_body,
-          ),
+          seq($.interface, $.identifier, $.template_parameters, $.constraint, $.aggregate_body),
           seq(
             $.interface,
             $.identifier,
@@ -2065,15 +1677,9 @@ module.exports = grammar({
 
     _enum_body: ($) => seq("{", commaSep1Comma($.enum_member), "}"),
 
-    _enum_member_attribute: ($) =>
-      choice($.deprecated_attribute, $.at_attribute),
+    _enum_member_attribute: ($) => choice($.deprecated_attribute, $.at_attribute),
 
-    enum_member: ($) =>
-      seq(
-        repeat($._enum_member_attribute),
-        $.identifier,
-        optional(seq("=", $._expr)),
-      ),
+    enum_member: ($) => seq(repeat($._enum_member_attribute), $.identifier, optional(seq("=", $._expr))),
 
     anonymous_enum_declaration: ($) =>
       seq(
@@ -2098,13 +1704,7 @@ module.exports = grammar({
         repeat($._attribute),
         prec.right(
           choice(
-            seq(
-              $.type,
-              $.identifier,
-              $.parameters,
-              repeat($.member_function_attribute),
-              $.function_body,
-            ),
+            seq($.type, $.identifier, $.parameters, repeat($.member_function_attribute), $.function_body),
             seq(
               $.type,
               $.identifier,
@@ -2143,14 +1743,7 @@ module.exports = grammar({
           seq("(", ")"),
           seq("(", commaSep1Comma($.parameter), ")"),
           seq("(", commaSep1($.parameter), ",", $.ellipses, ")"),
-          seq(
-            "(",
-            commaSep1($.parameter),
-            ",",
-            $._variadic_arguments_attributes,
-            $.ellipses,
-            ")",
-          ),
+          seq("(", commaSep1($.parameter), ",", $._variadic_arguments_attributes, $.ellipses, ")"),
           seq("(", $.ellipses, ")"),
           seq("(", $._variadic_arguments_attributes, $.ellipses, ")"),
         ),
@@ -2162,14 +1755,7 @@ module.exports = grammar({
           seq("(", ")"),
           seq("(", commaSep1Comma($._parameter), ")"),
           seq("(", commaSep1($._parameter), ",", $.ellipses, ")"),
-          seq(
-            "(",
-            commaSep1($._parameter),
-            ",",
-            $._variadic_arguments_attributes,
-            $.ellipses,
-            ")",
-          ),
+          seq("(", commaSep1($._parameter), ",", $._variadic_arguments_attributes, $.ellipses, ")"),
           seq("(", $.ellipses, ")"),
           seq("(", $._variadic_arguments_attributes, $.ellipses, ")"),
         ),
@@ -2182,30 +1768,16 @@ module.exports = grammar({
         choice(
           seq(repeat($.parameter_attribute), $.type),
           seq(repeat($.parameter_attribute), $.type, $.ellipses),
-          seq(
-            repeat($.parameter_attribute),
-            $.type,
-            "=",
-            $._expr,
-            optional($.ellipses),
-          ),
+          seq(repeat($.parameter_attribute), $.type, "=", $._expr, optional($.ellipses)),
           seq(repeat($.parameter_attribute), $.type, $.identifier),
           seq(repeat($.parameter_attribute), $.type, $.identifier, $.ellipses),
-          seq(
-            repeat($.parameter_attribute),
-            $.type,
-            $.identifier,
-            "=",
-            $._expr,
-            optional($.ellipses),
-          ),
+          seq(repeat($.parameter_attribute), $.type, $.identifier, "=", $._expr, optional($.ellipses)),
           // D 2.114 (DIP1053): ParameterTuplePattern (= AssignExpression)?
           seq(repeat($.parameter_attribute), $.parameter_tuple_pattern),
         ),
       ),
 
-    parameter_tuple_pattern: ($) =>
-      seq("(", tupleComponents($.parameter_tuple_component), ")"),
+    parameter_tuple_pattern: ($) => seq("(", tupleComponents($.parameter_tuple_component), ")"),
 
     parameter_tuple_component: ($) =>
       prec.right(
@@ -2217,43 +1789,21 @@ module.exports = grammar({
       ),
 
     parameter_attribute: ($) =>
-      choice(
-        $.at_attribute,
-        $.type_ctor,
-        $.final,
-        $.in,
-        $.lazy,
-        $.out,
-        $.ref,
-        $.scope,
-        $.auto,
-        $.return,
-      ),
+      choice($.at_attribute, $.type_ctor, $.final, $.in, $.lazy, $.out, $.ref, $.scope, $.auto, $.return),
 
     ellipses: (_$) => "...",
 
-    _variadic_arguments_attributes: ($) =>
-      repeat1($.variadic_arguments_attribute),
+    _variadic_arguments_attributes: ($) => repeat1($.variadic_arguments_attribute),
 
-    variadic_arguments_attribute: ($) =>
-      choice($.const, $.immutable, $.return, $.scope, $.shared),
+    variadic_arguments_attribute: ($) => choice($.const, $.immutable, $.return, $.scope, $.shared),
 
     //
     // Function Attributes
     //
-    _function_attribute: ($) =>
-      choice($._function_attribute_kwd, $.at_attribute, $.rvalue),
+    _function_attribute: ($) => choice($._function_attribute_kwd, $.at_attribute, $.rvalue),
 
     member_function_attribute: ($) =>
-      choice(
-        $.const,
-        $.immutable,
-        $.inout,
-        $.return,
-        $.scope,
-        $.shared,
-        $._function_attribute,
-      ),
+      choice($.const, $.immutable, $.inout, $.return, $.scope, $.shared, $._function_attribute),
 
     //
     // Function Body
@@ -2266,31 +1816,26 @@ module.exports = grammar({
         seq(repeat($._function_contract), $._in_out_statement),
       ),
 
-    _specified_function_body: ($) =>
-      seq(repeat($._function_contract), optional($.do), $.block_statement),
+    _specified_function_body: ($) => seq(repeat($._function_contract), optional($.do), $.block_statement),
 
     //
     // Function Contracts
     //
-    _function_contract: ($) =>
-      choice($._in_out_contract_expression, $._in_out_statement),
+    _function_contract: ($) => choice($._in_out_contract_expression, $._in_out_statement),
 
     _in_out_contract_expressions: ($) => repeat1($._in_out_contract_expression),
 
-    _in_out_contract_expression: ($) =>
-      choice($.in_contract_expression, $.out_contract_expression),
+    _in_out_contract_expression: ($) => choice($.in_contract_expression, $.out_contract_expression),
 
     _in_out_statement: ($) => choice($.in_statement, $.out_statement),
 
     in_contract_expression: ($) => seq($.in, "(", $.assert_arguments, ")"),
 
-    out_contract_expression: ($) =>
-      seq($.out, "(", optional($.identifier), ";", $.assert_arguments, ")"),
+    out_contract_expression: ($) => seq($.out, "(", optional($.identifier), ";", $.assert_arguments, ")"),
 
     in_statement: ($) => seq($.in, $.block_statement),
 
-    out_statement: ($) =>
-      seq($.out, optional(seq("(", $.identifier, ")")), $.block_statement),
+    out_statement: ($) => seq($.out, optional(seq("(", $.identifier, ")")), $.block_statement),
 
     /**************************************************
      *
@@ -2316,19 +1861,10 @@ module.exports = grammar({
     //
     // Template Instance
     //
-    template_instance: ($) =>
-      prec.left(seq($.identifier, $.template_arguments)),
+    template_instance: ($) => prec.left(seq($.identifier, $.template_arguments)),
 
     template_arguments: ($) =>
-      prec.right(
-        seq(
-          "!",
-          choice(
-            seq("(", optional($._template_argument_list), ")"),
-            $._template_single_arg,
-          ),
-        ),
-      ),
+      prec.right(seq("!", choice(seq("(", optional($._template_argument_list), ")"), $._template_single_arg))),
 
     template_argument: ($) => choice($.type, $._expr),
 
@@ -2360,31 +1896,15 @@ module.exports = grammar({
         ),
       ),
 
-    template_parameters: ($) =>
-      seq("(", optional($._template_parameter_list), ")"),
+    template_parameters: ($) => seq("(", optional($._template_parameter_list), ")"),
 
-    _template_parameter_list: ($) =>
-      prec.right(commaSep1Comma($.template_parameter)),
+    _template_parameter_list: ($) => prec.right(commaSep1Comma($.template_parameter)),
 
     _template_type_parameter: ($) =>
-      prec.right(
-        seq(
-          optional($.this),
-          $.identifier,
-          optional(seq(":", $.type)),
-          optional(seq("=", $.type)),
-        ),
-      ),
+      prec.right(seq(optional($.this), $.identifier, optional(seq(":", $.type)), optional(seq("=", $.type)))),
 
     _template_value_parameter: ($) =>
-      prec.right(
-        seq(
-          $.type,
-          $.identifier,
-          optional(seq(":", $._expr)),
-          optional(seq("=", $._expr)),
-        ),
-      ),
+      prec.right(seq($.type, $.identifier, optional(seq(":", $._expr)), optional(seq("=", $._expr)))),
 
     _template_sequence_parameter: ($) => seq($.identifier, "..."),
 
@@ -2413,8 +1933,7 @@ module.exports = grammar({
      *
      */
 
-    mixin_template_declaration: ($) =>
-      seq(repeat($._attribute), $.mixin, $.template_declaration),
+    mixin_template_declaration: ($) => seq(repeat($._attribute), $.mixin, $.template_declaration),
 
     template_mixin: ($) =>
       choice(
@@ -2454,84 +1973,30 @@ module.exports = grammar({
         prec.right(
           choice(
             seq($.condition, $._declaration),
-            seq(
-              $.condition,
-              $._declaration,
-              $.else,
-              ":",
-              repeat($._declaration),
-            ),
+            seq($.condition, $._declaration, $.else, ":", repeat($._declaration)),
             seq($.condition, $._declaration, $.else, $._declaration),
-            seq(
-              $.condition,
-              $._declaration,
-              $.else,
-              "{",
-              repeat($._declaration),
-              "}",
-            ),
+            seq($.condition, $._declaration, $.else, "{", repeat($._declaration), "}"),
             seq($.condition, "{", repeat($._declaration), "}"),
-            seq(
-              $.condition,
-              "{",
-              repeat($._declaration),
-              "}",
-              $.else,
-              ":",
-              repeat($._declaration),
-            ),
-            seq(
-              $.condition,
-              "{",
-              repeat($._declaration),
-              "}",
-              $.else,
-              $._declaration,
-            ),
-            seq(
-              $.condition,
-              "{",
-              repeat($._declaration),
-              "}",
-              $.else,
-              "{",
-              repeat($._declaration),
-              "}",
-            ),
+            seq($.condition, "{", repeat($._declaration), "}", $.else, ":", repeat($._declaration)),
+            seq($.condition, "{", repeat($._declaration), "}", $.else, $._declaration),
+            seq($.condition, "{", repeat($._declaration), "}", $.else, "{", repeat($._declaration), "}"),
             seq($.condition, ":", repeat1($._declaration)),
           ),
         ),
       ),
 
-    conditional_statement: ($) =>
-      prec.right(
-        seq($.condition, $.consequence, optional(seq($.else, $.alternative))),
-      ),
+    conditional_statement: ($) => prec.right(seq($.condition, $.consequence, optional(seq($.else, $.alternative)))),
 
-    condition: ($) =>
-      choice($.version_condition, $.debug_condition, $.static_if_condition),
+    condition: ($) => choice($.version_condition, $.debug_condition, $.static_if_condition),
 
-    version_condition: ($) =>
-      prec.left(
-        seq(
-          $.version,
-          "(",
-          choice($.identifier, $.unittest, $.assert),
-          ")",
-        ),
-      ),
+    version_condition: ($) => prec.left(seq($.version, "(", choice($.identifier, $.unittest, $.assert), ")")),
 
     // integers were removed from version/debug in D 2.111 (deprecated since 2.101)
-    version_specification: ($) =>
-      seq($.version, "=", $.identifier, ";"),
+    version_specification: ($) => seq(repeat($._attribute), $.version, "=", $.identifier, ";"),
 
-    debug_condition: ($) =>
-      prec.right(
-        seq($.debug, optional(seq("(", $.identifier, ")"))),
-      ),
+    debug_condition: ($) => prec.right(seq($.debug, optional(seq("(", $.identifier, ")")))),
 
-    debug_specification: ($) =>
-      seq($.debug, "=", $.identifier, ";"),
+    debug_specification: ($) => seq(repeat($._attribute), $.debug, "=", $.identifier, ";"),
 
     static_if_condition: ($) => seq($.static, $.if, "(", $.expression, ")"),
 
@@ -2551,16 +2016,7 @@ module.exports = grammar({
           repeat($._declaration),
           "}",
         ),
-        seq(
-          $.static,
-          $._foreach,
-          "(",
-          commaSep1($.foreach_type),
-          ";",
-          $.expression,
-          ")",
-          $._declaration,
-        ),
+        seq($.static, $._foreach, "(", commaSep1($.foreach_type), ";", $.expression, ")", $._declaration),
         seq(
           $.static,
           $._foreach,
@@ -2575,18 +2031,7 @@ module.exports = grammar({
           repeat($._declaration),
           "}",
         ),
-        seq(
-          $.static,
-          $._foreach,
-          "(",
-          $.foreach_type,
-          ";",
-          $.expression,
-          "..",
-          $.expression,
-          ")",
-          $._declaration,
-        ),
+        seq($.static, $._foreach, "(", $.foreach_type, ";", $.expression, "..", $.expression, ")", $._declaration),
       ),
 
     static_assert: ($) => seq($.static, $.assert_expression, ";"),
@@ -2596,22 +2041,14 @@ module.exports = grammar({
      * 3.17 TRAITS
      *
      */
-    traits_expression: ($) =>
-      seq(
-        $.traits,
-        "(",
-        $.identifier,
-        optional(seq(",", $._template_argument_list)),
-        ")",
-      ),
+    traits_expression: ($) => seq($.traits, "(", $.identifier, optional(seq(",", $._template_argument_list)), ")"),
 
     /**************************************************
      *
      * 3.18 UNIT TESTS
      *
      */
-    unittest_declaration: ($) =>
-      seq(repeat($._attribute), $.unittest, $.block_statement),
+    unittest_declaration: ($) => seq(repeat($._attribute), $.unittest, $.block_statement),
   },
 
   // It is unfortunate, but many constructs in D require look-ahead
@@ -2683,7 +2120,6 @@ module.exports = grammar({
     [$._type2, $.parameter_attribute],
   ],
 });
-
 
 // TuplePatternComponents per the D spec: at least one comma is required,
 // so a single component needs a trailing comma: (x,) is a pattern, (x) is not.

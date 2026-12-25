@@ -107,3 +107,34 @@ auto s10 = "alpha\&nbsp;beta"w;
     (string_literal
       (quoted_string
         (htmlentity)))))
+
+================================================================================
+Empty paired delimited strings
+================================================================================
+auto a = q"()";
+auto b = q"[]";
+auto c = q"<>";
+auto d = q"//";
+--------------------------------------------------------------------------------
+
+(source_file
+  (auto_declaration
+    (storage_class
+      (auto))
+    (identifier)
+    (string_literal))
+  (auto_declaration
+    (storage_class
+      (auto))
+    (identifier)
+    (string_literal))
+  (auto_declaration
+    (storage_class
+      (auto))
+    (identifier)
+    (string_literal))
+  (auto_declaration
+    (storage_class
+      (auto))
+    (identifier)
+    (string_literal)))

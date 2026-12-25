@@ -43,3 +43,55 @@ auto a𝒜b = 3;
       (auto))
     variable: (identifier)
     value: (int_literal)))
+
+================================================================================
+Object.d alias names are identifiers
+================================================================================
+alias size_t = typeof(int.sizeof);
+void f()
+{
+    auto string = noreturn;
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (alias_declaration
+    (alias)
+    (alias_initializer
+      (identifier)
+      (type
+        (typeof_expression
+          (typeof)
+          (expression
+            (primary_expression
+              (int)
+              (identifier)))))))
+  (function_declaration
+    (type
+      (void))
+    (identifier)
+    (parameters)
+    (function_body
+      (block_statement
+        (auto_declaration
+          (storage_class
+            (auto))
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Version and debug specifications with attributes
+================================================================================
+private version = Fast;
+private debug = Trace;
+--------------------------------------------------------------------------------
+
+(source_file
+  (version_specification
+    (private)
+    (version)
+    (identifier))
+  (debug_specification
+    (private)
+    (debug)
+    (identifier)))

@@ -2324,19 +2324,11 @@
           "named": true
         },
         {
-          "type": "cstring",
-          "named": true
-        },
-        {
           "type": "dchar",
           "named": true
         },
         {
           "type": "double",
-          "named": true
-        },
-        {
-          "type": "dstring",
           "named": true
         },
         {
@@ -2376,27 +2368,11 @@
           "named": true
         },
         {
-          "type": "noreturn",
-          "named": true
-        },
-        {
-          "type": "ptrdiff_t",
-          "named": true
-        },
-        {
           "type": "real",
           "named": true
         },
         {
           "type": "short",
-          "named": true
-        },
-        {
-          "type": "size_t",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         },
         {
@@ -2449,10 +2425,6 @@
         },
         {
           "type": "wchar",
-          "named": true
-        },
-        {
-          "type": "wstring",
           "named": true
         }
       ]
@@ -3083,10 +3055,6 @@
           "named": true
         },
         {
-          "type": "cstring",
-          "named": true
-        },
-        {
           "type": "dchar",
           "named": true
         },
@@ -3096,10 +3064,6 @@
         },
         {
           "type": "double",
-          "named": true
-        },
-        {
-          "type": "dstring",
           "named": true
         },
         {
@@ -3171,10 +3135,6 @@
           "named": true
         },
         {
-          "type": "noreturn",
-          "named": true
-        },
-        {
           "type": "null",
           "named": true
         },
@@ -3191,10 +3151,6 @@
           "named": true
         },
         {
-          "type": "ptrdiff_t",
-          "named": true
-        },
-        {
           "type": "real",
           "named": true
         },
@@ -3207,15 +3163,7 @@
           "named": true
         },
         {
-          "type": "size_t",
-          "named": true
-        },
-        {
           "type": "special_keyword",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         },
         {
@@ -3284,10 +3232,6 @@
         },
         {
           "type": "wchar",
-          "named": true
-        },
-        {
-          "type": "wstring",
           "named": true
         }
       ]
@@ -4656,11 +4600,115 @@
       "required": true,
       "types": [
         {
+          "type": "abstract",
+          "named": true
+        },
+        {
+          "type": "align_attribute",
+          "named": true
+        },
+        {
+          "type": "at_attribute",
+          "named": true
+        },
+        {
+          "type": "auto",
+          "named": true
+        },
+        {
           "type": "debug",
           "named": true
         },
         {
+          "type": "deprecated_attribute",
+          "named": true
+        },
+        {
+          "type": "export",
+          "named": true
+        },
+        {
+          "type": "extern",
+          "named": true
+        },
+        {
+          "type": "final",
+          "named": true
+        },
+        {
+          "type": "gshared",
+          "named": true
+        },
+        {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "linkage_attribute",
+          "named": true
+        },
+        {
+          "type": "module_fqn",
+          "named": true
+        },
+        {
+          "type": "nothrow",
+          "named": true
+        },
+        {
+          "type": "override",
+          "named": true
+        },
+        {
+          "type": "package",
+          "named": true
+        },
+        {
+          "type": "pragma_expression",
+          "named": true
+        },
+        {
+          "type": "private",
+          "named": true
+        },
+        {
+          "type": "protected",
+          "named": true
+        },
+        {
+          "type": "public",
+          "named": true
+        },
+        {
+          "type": "pure",
+          "named": true
+        },
+        {
+          "type": "ref",
+          "named": true
+        },
+        {
+          "type": "return",
+          "named": true
+        },
+        {
+          "type": "rvalue",
+          "named": true
+        },
+        {
+          "type": "scope",
+          "named": true
+        },
+        {
+          "type": "static",
+          "named": true
+        },
+        {
+          "type": "synchronized",
+          "named": true
+        },
+        {
+          "type": "type_ctor",
           "named": true
         }
       ]
@@ -8095,10 +8143,6 @@
           "named": true
         },
         {
-          "type": "cstring",
-          "named": true
-        },
-        {
           "type": "dchar",
           "named": true
         },
@@ -8128,10 +8172,6 @@
         },
         {
           "type": "double",
-          "named": true
-        },
-        {
-          "type": "dstring",
           "named": true
         },
         {
@@ -8251,10 +8291,6 @@
           "named": true
         },
         {
-          "type": "noreturn",
-          "named": true
-        },
-        {
           "type": "nothrow",
           "named": true
         },
@@ -8291,10 +8327,6 @@
           "named": true
         },
         {
-          "type": "ptrdiff_t",
-          "named": true
-        },
-        {
           "type": "public",
           "named": true
         },
@@ -8327,19 +8359,11 @@
           "named": true
         },
         {
-          "type": "size_t",
-          "named": true
-        },
-        {
           "type": "special_keyword",
           "named": true
         },
         {
           "type": "static",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         },
         {
@@ -8444,10 +8468,6 @@
         },
         {
           "type": "with",
-          "named": true
-        },
-        {
-          "type": "wstring",
           "named": true
         }
       ]
@@ -11497,19 +11517,11 @@
           "named": true
         },
         {
-          "type": "cstring",
-          "named": true
-        },
-        {
           "type": "dchar",
           "named": true
         },
         {
           "type": "double",
-          "named": true
-        },
-        {
-          "type": "dstring",
           "named": true
         },
         {
@@ -11545,27 +11557,11 @@
           "named": true
         },
         {
-          "type": "noreturn",
-          "named": true
-        },
-        {
-          "type": "ptrdiff_t",
-          "named": true
-        },
-        {
           "type": "real",
           "named": true
         },
         {
           "type": "short",
-          "named": true
-        },
-        {
-          "type": "size_t",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         },
         {
@@ -11610,10 +11606,6 @@
         },
         {
           "type": "wchar",
-          "named": true
-        },
-        {
-          "type": "wstring",
           "named": true
         }
       ]
@@ -13724,19 +13716,11 @@
           "named": true
         },
         {
-          "type": "cstring",
-          "named": true
-        },
-        {
           "type": "dchar",
           "named": true
         },
         {
           "type": "double",
-          "named": true
-        },
-        {
-          "type": "dstring",
           "named": true
         },
         {
@@ -13780,15 +13764,7 @@
           "named": true
         },
         {
-          "type": "noreturn",
-          "named": true
-        },
-        {
           "type": "null",
-          "named": true
-        },
-        {
-          "type": "ptrdiff_t",
           "named": true
         },
         {
@@ -13800,15 +13776,7 @@
           "named": true
         },
         {
-          "type": "size_t",
-          "named": true
-        },
-        {
           "type": "special_keyword",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         },
         {
@@ -13853,10 +13821,6 @@
         },
         {
           "type": "wchar",
-          "named": true
-        },
-        {
-          "type": "wstring",
           "named": true
         }
       ]
@@ -15075,10 +15039,6 @@
           "named": true
         },
         {
-          "type": "cstring",
-          "named": true
-        },
-        {
           "type": "dchar",
           "named": true
         },
@@ -15088,10 +15048,6 @@
         },
         {
           "type": "double",
-          "named": true
-        },
-        {
-          "type": "dstring",
           "named": true
         },
         {
@@ -15139,19 +15095,11 @@
           "named": true
         },
         {
-          "type": "noreturn",
-          "named": true
-        },
-        {
           "type": "nothrow",
           "named": true
         },
         {
           "type": "parameters",
-          "named": true
-        },
-        {
-          "type": "ptrdiff_t",
           "named": true
         },
         {
@@ -15168,14 +15116,6 @@
         },
         {
           "type": "short",
-          "named": true
-        },
-        {
-          "type": "size_t",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         },
         {
@@ -15228,10 +15168,6 @@
         },
         {
           "type": "wchar",
-          "named": true
-        },
-        {
-          "type": "wstring",
           "named": true
         }
       ]
@@ -16190,7 +16126,111 @@
       "required": true,
       "types": [
         {
+          "type": "abstract",
+          "named": true
+        },
+        {
+          "type": "align_attribute",
+          "named": true
+        },
+        {
+          "type": "at_attribute",
+          "named": true
+        },
+        {
+          "type": "auto",
+          "named": true
+        },
+        {
+          "type": "deprecated_attribute",
+          "named": true
+        },
+        {
+          "type": "export",
+          "named": true
+        },
+        {
+          "type": "extern",
+          "named": true
+        },
+        {
+          "type": "final",
+          "named": true
+        },
+        {
+          "type": "gshared",
+          "named": true
+        },
+        {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "linkage_attribute",
+          "named": true
+        },
+        {
+          "type": "module_fqn",
+          "named": true
+        },
+        {
+          "type": "nothrow",
+          "named": true
+        },
+        {
+          "type": "override",
+          "named": true
+        },
+        {
+          "type": "package",
+          "named": true
+        },
+        {
+          "type": "pragma_expression",
+          "named": true
+        },
+        {
+          "type": "private",
+          "named": true
+        },
+        {
+          "type": "protected",
+          "named": true
+        },
+        {
+          "type": "public",
+          "named": true
+        },
+        {
+          "type": "pure",
+          "named": true
+        },
+        {
+          "type": "ref",
+          "named": true
+        },
+        {
+          "type": "return",
+          "named": true
+        },
+        {
+          "type": "rvalue",
+          "named": true
+        },
+        {
+          "type": "scope",
+          "named": true
+        },
+        {
+          "type": "static",
+          "named": true
+        },
+        {
+          "type": "synchronized",
+          "named": true
+        },
+        {
+          "type": "type_ctor",
           "named": true
         },
         {
@@ -16813,10 +16853,6 @@
     "named": true
   },
   {
-    "type": "cstring",
-    "named": true
-  },
-  {
     "type": "dchar",
     "named": true
   },
@@ -16851,10 +16887,6 @@
   },
   {
     "type": "double",
-    "named": true
-  },
-  {
-    "type": "dstring",
     "named": true
   },
   {
@@ -17026,10 +17058,6 @@
     "named": true
   },
   {
-    "type": "noreturn",
-    "named": true
-  },
-  {
     "type": "not_in",
     "named": true
   },
@@ -17071,10 +17099,6 @@
   },
   {
     "type": "protected",
-    "named": true
-  },
-  {
-    "type": "ptrdiff_t",
     "named": true
   },
   {
@@ -17126,15 +17150,7 @@
     "named": true
   },
   {
-    "type": "size_t",
-    "named": true
-  },
-  {
     "type": "static",
-    "named": true
-  },
-  {
-    "type": "string",
     "named": true
   },
   {
@@ -17239,10 +17255,6 @@
   },
   {
     "type": "with",
-    "named": true
-  },
-  {
-    "type": "wstring",
     "named": true
   },
   {

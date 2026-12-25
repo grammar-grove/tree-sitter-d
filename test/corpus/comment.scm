@@ -59,7 +59,7 @@ Nesting comment with trailing pluses (issue #52)
 /++/
 /+ two +++/
 /+
-struct ByLineBuffer(Char)
+struct RecordQueue(Item)
 {
     Char[] buffer;
 }

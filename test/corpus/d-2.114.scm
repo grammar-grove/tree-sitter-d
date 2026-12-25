@@ -195,7 +195,7 @@ mixin foo.bar!(int) baz;
 D 2.111: placement new
 ================================================================================
 
-void main() @system @nogc
+void start() @system @nogc
 {
     S s;
     auto p = new (s) S(3.14, 42, 'X');
@@ -273,7 +273,7 @@ void f()
     foo(__rvalue(s));
 }
 
-ref T move(T)(return ref T source) __rvalue
+ref E take(E)(return ref E slot) __rvalue
 {
     return source;
 }
@@ -351,7 +351,7 @@ struct Number
     int x;
     void vf(int);
     this(int x) => vf(x);
-    this(float x) => this(cast(int) x);
+    this(float w) => this(cast(int) w);
 }
 
 --------------------------------------------------------------------------------
@@ -539,7 +539,7 @@ D 2.113: linkage attribute before pragma
 ================================================================================
 
 extern(C) pragma(printf)
-void printf(const char* format, ...) @trusted;
+void report(const char* template_, ...) @trusted;
 
 --------------------------------------------------------------------------------
 
@@ -571,9 +571,9 @@ void printf(const char* format, ...) @trusted;
 D 2.114: @__ctfe attribute
 ================================================================================
 
-@__ctfe int square(int x) => x * x;
+@__ctfe int cube(int n) => n * n;
 
-int add(int a) @__ctfe => a + 2;
+int grow(int n) @__ctfe => n + 9;
 
 --------------------------------------------------------------------------------
 
@@ -618,7 +618,7 @@ D 2.114: tuple unpacking in auto declarations (DIP1053)
 
 void main()
 {
-    auto (x, y, z) = tuple(1, 2.5, "three");
+    auto (id, ratio, name) = tuple(7, 0.5, "seven");
     auto (a, (b, c)) = nested;
     auto (int i, string s) = pair;
 }
@@ -679,7 +679,7 @@ void main()
               (identifier))
             (tuple_pattern_component
               (type
-                (string))
+                (identifier))
               (identifier)))
           (identifier))))))
 
@@ -689,7 +689,7 @@ D 2.114: tuple unpacking in variable declarations (DIP1053)
 
 void main()
 {
-    (int a, string b) = tuple(4, "five");
+    (int count, string label) = tuple(8, "eight");
     (auto x, auto y) = pair;
     auto (z,) = single;
 }
@@ -712,7 +712,7 @@ void main()
               (identifier))
             (tuple_pattern_component
               (type
-                (string))
+                (identifier))
               (identifier)))
           (call_expression
             (identifier)
@@ -808,7 +808,7 @@ void main()
                 (identifier))
               (foreach_tuple_component
                 (type
-                  (string))
+                  (identifier))
                 (identifier))))
           (expression
             (array_literal))

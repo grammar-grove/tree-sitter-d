@@ -4,12 +4,11 @@
  * Copyright 2024 Garrett D'Amore
  *
  * Distributed under the MIT License.
- * (See accompanying file LICENSE.txt or https://opensource.org/licenses/MIT)
+ * (See accompanying file LICENSE or https://opensource.org/licenses/MIT)
  * SPDX-License-Identifier: MIT
  */
 #include "tree_sitter/parser.h"
 #include <assert.h>
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,7 +59,6 @@ match_delimited_string(TSLexer *lexer, int start, int end)
 {
 	int  c;
 	int  nest  = 0;
-	bool first = true;
 	lexer->advance(lexer, false); // skip opener
 	while ((c = lexer->lookahead) != 0) {
 		if (c == start && start != 0) {
@@ -70,7 +68,7 @@ match_delimited_string(TSLexer *lexer, int start, int end)
 		if (c == end) {
 			if (nest > 0) {
 				nest--;
-			} else if (!first) {
+			} else {
 				lexer->advance(lexer, false);
 				if ((c = lexer->lookahead) != '"') {
 					// do *not* advance, we already did
@@ -83,7 +81,6 @@ match_delimited_string(TSLexer *lexer, int start, int end)
 				return (true);
 			}
 		}
-		first = false;
 		lexer->advance(lexer, false);
 	}
 	return (false);
@@ -343,7 +340,7 @@ match_number(TSLexer *lexer, const bool *valid)
 			lexer->mark_end(lexer);
 			has_digit = true;
 			continue;
-		} else if (iswdigit(c) ||
+		} else if ((!is_bin && iswdigit(c)) ||
 		    (is_hex && (!in_exp) && (iswxdigit(c)))) {
 			lexer->advance(lexer, false);
 			lexer->mark_end(lexer);
@@ -531,7 +528,7 @@ tree_sitter_d_external_scanner_scan(
 		return (false);
 	}
 
-	if (c == '.' || isdigit(c)) {
+	if (c == '.' || (c >= '0' && c <= '9')) {
 		return (match_number(lexer, valid));
 	}
 

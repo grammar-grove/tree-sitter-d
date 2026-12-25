@@ -28,15 +28,6 @@ extern "C" {
     uint32_t capacity; \
   }
 
-// Assign a void* helper result to a typed contents field. In C this is an
-// implicit conversion; in C++ an explicit cast to the field's type is needed.
-#ifdef __cplusplus
-#define array__assign_contents(self, value) \
-  ((self)->contents = static_cast<decltype((self)->contents)>(value))
-#else
-#define array__assign_contents(self, value) ((self)->contents = (value))
-#endif
-
 /// Initialize an array.
 #define array_init(self) \
   ((self)->size = 0, (self)->capacity = 0, (self)->contents = NULL)
@@ -59,13 +50,19 @@ extern "C" {
 /// memory allocated for the array's contents.
 #define array_clear(self) ((self)->size = 0)
 
+#ifdef __cplusplus
+#define _array__cast(self, expr) (decltype((self)->contents))(expr)
+#else
+#define _array__cast(self, expr) (expr)
+#endif
+
 /// Reserve `new_capacity` elements of space in the array. If `new_capacity` is
 /// less than the array's current capacity, this function has no effect.
-#define array_reserve(self, new_capacity)        \
-  (array__assign_contents(self, _array__reserve( \
-    (void *)(self)->contents, &(self)->capacity, \
-    array_elem_size(self), new_capacity)         \
-  ))
+#define array_reserve(self, new_capacity)                 \
+  ((self)->contents = _array__cast(self, _array__reserve( \
+    (void *)(self)->contents, &(self)->capacity,          \
+    array_elem_size(self), new_capacity))                 \
+  )
 
 /// Free any memory allocated for this array. Note that this does not free any
 /// memory allocated for the array's contents.
@@ -78,20 +75,21 @@ extern "C" {
   } while (0)
 
 /// Push a new `element` onto the end of the array.
-// Kept as a comma expression (not do/while) so that array_push remains
-// usable in expression position, e.g. (array_push(&a, 7), consume(&a));
 #define array_push(self, element)                                 \
-  (array__assign_contents(self, _array__grow(                     \
-     (void *)(self)->contents, (self)->size, &(self)->capacity,   \
-     1, array_elem_size(self))),                                  \
-   (self)->contents[(self)->size++] = (element))
+  do {                                                            \
+    (self)->contents = _array__cast(self, _array__grow(           \
+      (void *)(self)->contents, (self)->size, &(self)->capacity,  \
+      1, array_elem_size(self)                                    \
+    ));                                                           \
+   (self)->contents[(self)->size++] = (element);                  \
+  } while(0)
 
 /// Increase the array's size by `count` elements.
 /// New elements are zero-initialized.
 #define array_grow_by(self, count)                                               \
   do {                                                                           \
     if ((count) == 0) break;                                                     \
-    array__assign_contents(self, _array__grow(                                   \
+    (self)->contents = _array__cast(self, _array__grow(                          \
       (self)->contents, (self)->size, &(self)->capacity,                         \
       count, array_elem_size(self)                                               \
     ));                                                                          \
@@ -106,7 +104,7 @@ extern "C" {
 /// Append `count` elements to the end of the array, reading their values from the
 /// `contents` pointer.
 #define array_extend(self, count, other_contents)                 \
-  (array__assign_contents(self, _array__splice(                   \
+  ((self)->contents = _array__cast(self, _array__splice(          \
     (void*)(self)->contents, &(self)->size, &(self)->capacity,    \
     array_elem_size(self), (self)->size, 0, count, other_contents \
   )))
@@ -115,14 +113,14 @@ extern "C" {
 /// the same index, insert `new_count` new elements, reading their values from the
 /// `new_contents` pointer.
 #define array_splice(self, _index, old_count, new_count, new_contents) \
-  (array__assign_contents(self, _array__splice(                        \
+  ((self)->contents = _array__cast(self, _array__splice(              \
     (void *)(self)->contents, &(self)->size, &(self)->capacity,        \
     array_elem_size(self), _index, old_count, new_count, new_contents  \
   )))
 
 /// Insert one `element` into the array at the given `index`.
 #define array_insert(self, _index, element)                     \
-  (array__assign_contents(self, _array__splice(                  \
+  ((self)->contents = _array__cast(self, _array__splice(        \
     (void *)(self)->contents, &(self)->size, &(self)->capacity, \
     array_elem_size(self), _index, 0, 1, &(element)             \
   )))
@@ -136,7 +134,7 @@ extern "C" {
 
 /// Assign the contents of one array to another, reallocating if necessary.
 #define array_assign(self, other)                                   \
-  (array__assign_contents(self, _array__assign(                     \
+  ((self)->contents = _array__cast(self, _array__assign(            \
     (void *)(self)->contents, &(self)->size, &(self)->capacity,     \
     (const void *)(other)->contents, (other)->size, array_elem_size(self) \
   )))
@@ -145,8 +143,8 @@ extern "C" {
 #define array_swap(self, other)                                     \
   do {                                                              \
     void *_array_swap_tmp = (void *)(self)->contents;               \
-    array__assign_contents(self, (other)->contents);                \
-    array__assign_contents(other, _array_swap_tmp);                 \
+    (self)->contents = (other)->contents;                           \
+    (other)->contents = _array__cast(other, _array_swap_tmp);       \
     _array__swap(&(self)->size, &(self)->capacity,                  \
                  &(other)->size, &(other)->capacity);               \
   } while (0)
@@ -176,7 +174,7 @@ extern "C" {
 /// callback to determine the order.
 #define array_insert_sorted_with(self, compare, value) \
   do { \
-    unsigned _index, _exists; \
+    uint32_t _index, _exists; \
     array_search_sorted_with(self, compare, &(value), &_index, &_exists); \
     if (!_exists) array_insert(self, _index, value); \
   } while (0)
@@ -187,7 +185,7 @@ extern "C" {
 /// See also `array_search_sorted_by`.
 #define array_insert_sorted_by(self, field, value) \
   do { \
-    unsigned _index, _exists; \
+    uint32_t _index, _exists; \
     array_search_sorted_by(self, field, (value) field, &_index, &_exists); \
     if (!_exists) array_insert(self, _index, value); \
   } while (0)
@@ -308,7 +306,7 @@ static inline void *_array__splice(void *self_contents, uint32_t *size, uint32_t
     *(_exists) = false; \
     uint32_t size = (self)->size - *(_index); \
     if (size == 0) break; \
-    int comparison; \
+    int32_t comparison; \
     while (size > 1) { \
       uint32_t half_size = size / 2; \
       uint32_t mid_index = *(_index) + half_size; \
@@ -323,7 +321,7 @@ static inline void *_array__splice(void *self_contents, uint32_t *size, uint32_t
 
 /// Helper macro for the `_sorted_by` routines below. This takes the left (existing)
 /// parameter by reference in order to work with the generic sorting function above.
-#define _compare_int(a, b) ((int)*(a) - (int)(b))
+#define _compare_int(a, b) (((int64_t)*(a) > (int64_t)(b)) - ((int64_t)*(a) < (int64_t)(b)))
 
 #ifdef _MSC_VER
 #pragma warning(pop)

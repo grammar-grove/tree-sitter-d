@@ -30,7 +30,7 @@ extern(C++,) class Foo{}
 Extern C++ namespaces
 ================================================================================
 extern(C++, class)
-extern(C++, __traits(getCppNamespaces,C))
+extern(C++, __traits(getCppNamespaces,Widget))
 extern(C++, (ns))
 class ScopeClass { }
 --------------------------------------------------------------------------------

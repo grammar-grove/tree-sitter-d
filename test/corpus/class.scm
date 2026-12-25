@@ -48,7 +48,7 @@ class X : Y, .Z {
 ================================================================================
 Base class primitive types
 ================================================================================
-class U : int, float , __vector(int[3]) {}
+class Packed : int, float, __vector(int[8]) {}
 --------------------------------------------------------------------------------
 
 (source_file
@@ -72,7 +72,7 @@ class U : int, float , __vector(int[3]) {}
 Base class extended types
 ================================================================================
 
-class T : typeof(new A), .B, const(C), D!int {}
+class Mixed : typeof(new Base), .Root, const(Node), List!int {}
 --------------------------------------------------------------------------------
 
 (source_file

@@ -221,7 +221,7 @@ void f() {
           (foreach_type
             (scope)
             (type
-              (string))
+              (identifier))
             (identifier))
           (foreach_type
             (scope)

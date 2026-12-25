@@ -243,16 +243,15 @@ unittest {
 ================================================================================
 Function literal auto ref
 ================================================================================
-auto a = auto ref (int x) => x;
-auto b = auto ref (int x) { return x; };
-auto c = function auto ref (int x) { return x; };
-auto d = delegate auto ref (int x) { return x; };
-
+auto first = auto ref (int n) => n;
+auto second = auto ref (int n) { return n; };
+auto third = function auto ref (int n) { return n; };
+auto fourth = delegate auto ref (int n) { return n; };
 __EOF__
-alias e = auto ref (int x) => x;
-alias f = auto ref (int x) { return x; };
-alias g = function auto ref (int x) { return x; };
-alias h = delegate auto ref (int x) { return x; };
+alias Arrow = auto ref (int n) => n;
+alias Block = auto ref (int n) { return n; };
+alias Func = function auto ref (int n) { return n; };
+alias Deleg = delegate auto ref (int n) { return n; };
 --------------------------------------------------------------------------------
 
 (source_file
@@ -321,8 +320,8 @@ alias h = delegate auto ref (int x) { return x; };
 ================================================================================
 Auto functions
 ================================================================================
-    auto foo1() pure immutable { return 0; }
-    auto foo2() pure const { return 0; }
+    auto width() pure immutable { return 8; }
+    auto height() pure const { return 6; }
 --------------------------------------------------------------------------------
 
 (source_file
@@ -360,8 +359,8 @@ Auto functions
 ================================================================================
 Qualified lambda functions
 ================================================================================
-    auto lambda1 = () pure immutable { return 0; };
-    auto lambda2 = () pure const { return 0; };
+    auto origin = () pure immutable { return 7; };
+    auto limit = () pure const { return 9; };
 --------------------------------------------------------------------------------
 
 (source_file
@@ -397,8 +396,8 @@ Qualified lambda functions
 ================================================================================
 Qualifeid delegates
 ================================================================================
-    auto dg1 = delegate () pure immutable { return 0; };
-    auto dg2 = delegate () pure const { return 0; };
+    auto reader = delegate () pure immutable { return 3; };
+    auto writer = delegate () pure const { return 4; };
 --------------------------------------------------------------------------------
 
 (source_file
@@ -498,7 +497,7 @@ Auto ref function
 ================================================================================
 void test()
 {
-    auto ref baz3() { return 1; }
+    auto ref newest() { return 5; }
 }
 --------------------------------------------------------------------------------
 
