@@ -20,6 +20,7 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 - Block comments that nest (`/+ /+ +/ +/`) are limited to five levels.
 - Inline assembler is read as a token stream.
+- Many unterminated `q"(` strings in one file parse in quadratic time: the scanner reads to the end of the file for each.
 - The whole file is parsed, including code behind `version` and `static if` that the compiler would skip.
 - Integer `version` and `debug` identifiers and `delete` expressions, removed from the language, are not accepted.
 
