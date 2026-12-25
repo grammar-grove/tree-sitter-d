@@ -218,6 +218,7 @@
 	(with)
 	(traits)
 	(vector)
+	(rvalue)
 	(parameters_)
 ] @keyword
 
@@ -254,10 +255,8 @@
 	(cfloat)
 ] @invalid ; these types are deprecated
 
-(debug_condition (debug) (int_literal) @invalid) ; deprecated in 2.101
-(debug_specification (debug) (int_literal) @invalid) ; deprecated in 2.101
-(version_condition (version) (int_literal) @invalid) ; deprecated in 2.101
-(version_specification (version) (int_literal) @invalid) ; deprecated in 2.101
+; integer version/debug were removed from the language in D 2.111, so the
+; grammar no longer produces int_literal children in these rules
 (version_condition (identifier) @value.symbol)
 
 (module_fqn) @processing ; this is a crummy workaround since we don't have anything for imports
